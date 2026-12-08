@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Collections | The Aurelian Museum</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="../index.html">The Aurelian</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+      <ul class="menu" id="menu">
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../pages/collections.html" aria-current="page">Collections</a></li>
+        <li><a href="../pages/exhibitions.html">Exhibitions</a></li>
+        <li><a href="../pages/visit.html">Visit</a></li>
+        <li><a href="../pages/about.html">About</a></li>
+      </ul>
+      <button class="theme-btn" type="button">Ivory</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-head wrap reveal">
+      <p class="kicker">The collection</p>
+      <h1>Objects that endure</h1>
+      <p class="lead">Choose a category, then select any work to look closer.</p>
+    </section>
+    <section class="wrap">
+      <div class="filters">
+        <button type="button" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-filter="painting" aria-pressed="false">Paintings</button>
+        <button type="button" data-filter="sculpture" aria-pressed="false">Sculpture</button>
+        <button type="button" data-filter="object" aria-pressed="false">Objects</button>
+        <button type="button" data-filter="manuscript" aria-pressed="false">Manuscripts</button>
+      </div>
+      <div class="gallery">
+        <figure class="work reveal" data-category="painting">
+          <button class="frame" type="button" data-title="Evening Over the Plains" data-meta="Oil on canvas, Gallery I" data-note="A low sun settles over layered fields of earth colour.">
+            <img src="../images/sun.svg" alt="Evening Over the Plains" width="800" height="1000" loading="lazy">
+          </button>
+          <figcaption><h3>Evening Over the Plains</h3><p>Oil on canvas, Gallery I</p></figcaption>
+        </figure>
+        <figure class="work reveal" data-category="object">
+          <button class="frame" type="button" data-title="The Terracotta Vessel" data-meta="Fired clay, Gallery II" data-note="A storage jar with painted bands and a repeating triangle border.">
+            <img src="../images/vessel.svg" alt="The Terracotta Vessel" width="800" height="1000" loading="lazy">
+          </button>
+          <figcaption><h3>The Terracotta Vessel</h3><p>Fired clay, Gallery II</p></figcaption>
+        </figure>
+        <figure class="work reveal" data-category="sculpture">
+          <button class="frame" type="button" data-title="Portrait with Halo" data-meta="Marble and gilt, Gallery III" data-note="A quiet standing form framed by a single gold circle.">
+            <img src="../images/figure.svg" alt="Portrait with Halo" width="800" height="1000" loading="lazy">
+          </button>
+          <figcaption><h3>Portrait with Halo</h3><p>Marble and gilt, Gallery III</p></figcaption>
+        </figure>
+        <figure class="work reveal" data-category="object">
+          <button class="frame" type="button" data-title="The Golden Disc" data-meta="Glass mosaic, Gallery II" data-note="Small tiles gather into a warm circle against cool greens.">
+            <img src="../images/mosaic.svg" alt="The Golden Disc" width="800" height="1000" loading="lazy">
+          </button>
+          <figcaption><h3>The Golden Disc</h3><p>Glass mosaic, Gallery II</p></figcaption>
+        </figure>
+        <figure class="work reveal" data-category="painting">
+          <button class="frame" type="button" data-title="Three Mountains" data-meta="Tempera on panel, Gallery I" data-note="Overlapping peaks recede into a pale morning sky.">
+            <img src="../images/landscape.svg" alt="Three Mountains" width="800" height="1000" loading="lazy">
+          </button>
+          <figcaption><h3>Three Mountains</h3><p>Tempera on panel, Gallery I</p></figcaption>
+        </figure>
+        <figure class="work reveal" data-category="manuscript">
+          <button class="frame" type="button" data-title="Letter with a Red Seal" data-meta="Ink on parchment, Gallery IV" data-note="An imagined letter written in flowing lines and closed with wax.">
+            <img src="../images/script.svg" alt="Letter with a Red Seal" width="800" height="1000" loading="lazy">
+          </button>
+          <figcaption><h3>Letter with a Red Seal</h3><p>Ink on parchment, Gallery IV</p></figcaption>
+        </figure>
+      </div>
+    </section>
+    <dialog class="lightbox">
+      <form method="dialog"><button class="close">Close</button></form>
+      <img src="" alt="">
+      <h3></h3>
+      <p class="meta"></p>
+      <p class="note"></p>
+    </dialog>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p class="brand">The Aurelian</p>
+      <p>A fictional museum, created as a web design project.</p>
+    </div>
+  </footer>
+  <script src="../js/main.js"></script>
+</body>
+</html>

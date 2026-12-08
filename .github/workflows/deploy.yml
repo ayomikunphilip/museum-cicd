@@ -1,0 +1,68 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check HTML
+        run: npx --yes htmlhint "website/**/*.html"
+
+      - name: Check Bash scripts
+        run: shellcheck scripts/*.sh
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.16.1"
+
+      - name: Check Terraform
+        working-directory: terraform
+        run: |
+          terraform fmt -check
+          terraform init -backend=false
+          terraform validate
+
+  deploy:
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      SERVER: ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up SSH
+        env:
+          SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts
+
+      - name: Back up current site
+        id: backup
+        run: ssh -i ~/.ssh/deploy_key "$SERVER" "bash -s" < scripts/backup.sh
+
+      - name: Deploy website
+        run: rsync -avz --delete -e "ssh -i ~/.ssh/deploy_key" website/ "$SERVER:/var/www/html/"
+
+      - name: Health check
+        run: bash scripts/health-check.sh
+
+      - name: Roll back on failure
+        if: failure() && steps.backup.outcome == 'success'
+        run: ssh -i ~/.ssh/deploy_key "$SERVER" "bash -s" < scripts/rollback.sh

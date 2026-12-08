@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home | The Aurelian Museum</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="index.html">The Aurelian</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+      <ul class="menu" id="menu">
+        <li><a href="index.html" aria-current="page">Home</a></li>
+        <li><a href="pages/collections.html">Collections</a></li>
+        <li><a href="pages/exhibitions.html">Exhibitions</a></li>
+        <li><a href="pages/visit.html">Visit</a></li>
+        <li><a href="pages/about.html">About</a></li>
+      </ul>
+      <button class="theme-btn" type="button">Ivory</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap hero">
+      <div class="reveal">
+        <p class="kicker">Now open</p>
+        <h1>Where time is <em>kept with care</em></h1>
+        <p class="lead">Paintings, objects and manuscripts gathered under one quiet roof.</p>
+        <a class="btn" href="pages/visit.html">Plan your visit</a>
+        <a class="link" href="pages/collections.html">Explore the collection</a>
+      </div>
+      <img class="reveal" src="images/hall.svg" alt="Golden arches of the entrance hall" width="800" height="1000">
+    </section>
+
+    <section class="wrap feature  reveal">
+      <img src="images/landscape.svg" alt="" width="800" height="1000">
+      <div>
+        <p class="kicker">Featured exhibition</p>
+        <h2>Light and Land</h2>
+        <p>How artists have looked at the horizon, told through colour, shadow and distance.</p>
+        <a class="link" href="pages/exhibitions.html">See exhibitions</a>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <h2 class="reveal">Selected works</h2>
+      <div class="gallery">
+        <figure class="work reveal" data-category="painting">
+          <button class="frame" type="button" data-title="Evening Over the Plains" data-meta="Oil on canvas, Gallery I" data-note="A low sun settles over layered fields of earth colour.">
+            <img src="images/sun.svg" alt="Evening Over the Plains" width="800" height="1000" loading="lazy">
+          </button>
+          <figcaption><h3>Evening Over the Plains</h3><p>Oil on canvas, Gallery I</p></figcaption>
+        </figure>
+        <figure class="work reveal" data-category="object">
+          <button class="frame" type="button" data-title="The Terracotta Vessel" data-meta="Fired clay, Gallery II" data-note="A storage jar with painted bands and a repeating triangle border.">
+            <img src="images/vessel.svg" alt="The Terracotta Vessel" width="800" height="1000" loading="lazy">
+          </button>
+          <figcaption><h3>The Terracotta Vessel</h3><p>Fired clay, Gallery II</p></figcaption>
+        </figure>
+        <figure class="work reveal" data-category="sculpture">
+          <button class="frame" type="button" data-title="Portrait with Halo" data-meta="Marble and gilt, Gallery III" data-note="A quiet standing form framed by a single gold circle.">
+            <img src="images/figure.svg" alt="Portrait with Halo" width="800" height="1000" loading="lazy">
+          </button>
+          <figcaption><h3>Portrait with Halo</h3><p>Marble and gilt, Gallery III</p></figcaption>
+        </figure>
+      </div>
+    </section>
+    <dialog class="lightbox">
+      <form method="dialog"><button class="close">Close</button></form>
+      <img src="" alt="">
+      <h3></h3>
+      <p class="meta"></p>
+      <p class="note"></p>
+    </dialog>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p class="brand">The Aurelian</p>
+      <p>A fictional museum, created as a web design project.</p>
+    </div>
+  </footer>
+  <script src="js/main.js"></script>
+</body>
+</html>
