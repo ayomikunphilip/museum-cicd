@@ -42,6 +42,17 @@ After the first setup, publishing a change takes one command: `git push`. The pi
 | 🩺 | Health check | Important pages and files are tested after each release |
 | ⏪ | Automatic rollback | A failed release is undone |
 
+## 🎯 Skills Demonstrated
+
+- ☁️ **Cloud:** provisioning EC2, security groups and Elastic IPs on AWS
+- 🏗️ **Infrastructure as Code:** writing, validating and applying Terraform
+- 🐚 **Linux and Bash:** automating server setup, SSL, backup, testing and rollback
+- 🌐 **Networking:** DNS records, ports, SSH keys and HTTPS
+- ⚙️ **CI/CD:** a two-stage GitHub Actions pipeline with quality gates
+- 🛡️ **Reliability:** backups, health checks and automatic rollback
+- 🔐 **Security basics:** secrets management and keeping keys and state out of Git
+- 🧩 **Troubleshooting:** solving real issues during the build (see below)
+
 ---
 
 ## 🗺️ Architecture
@@ -129,6 +140,54 @@ A failure while copying files also triggers the rollback.
 
 ---
 
+## 🏗️ What Terraform Creates
+
+All infrastructure lives in the `terraform/` folder.
+
+| Terraform block | What it does |
+|---|---|
+| `data "aws_ami" "ubuntu"` | Finds the latest official Ubuntu 24.04 image from Canonical |
+| `aws_security_group.web` | Allows ports 22, 80 and 443 in, and all traffic out |
+| `aws_instance.web` | A `t3.micro` server using the `gha-key` key pair, with `setup.sh` as user data |
+| `aws_eip.web` | A fixed public IP attached to the server |
+| `output "public_ip"` | Prints the IP after `terraform apply`, ready for DNS |
+
+Settings such as the region, instance type and key name are in `variables.tf`, so they can change without editing the main code.
+
+---
+
+## ⚙️ How the Pipeline Works
+
+The workflow is in `.github/workflows/deploy.yml`. It runs on every push to `main`, and can also be started by hand from the **Actions** tab.
+
+It has two jobs. `deploy` only starts if `check` passes.
+
+### 🔍 Job 1: `check`
+
+| Step | What it does |
+|---|---|
+| Check HTML | `htmlhint` scans every page for mistakes |
+| Check Bash scripts | `shellcheck` finds bugs and risky patterns in the scripts |
+| Check Terraform | `terraform fmt -check` and `terraform validate` confirm the code is tidy and valid |
+
+### 🚀 Job 2: `deploy`
+
+| Step | What it does |
+|---|---|
+| Set up SSH | Writes the private key from GitHub Secrets and trusts the server's host key |
+| Back up current site | Runs `backup.sh` on the server over SSH |
+| Deploy website | `rsync` copies the `website/` folder to `/var/www/html` |
+| Health check | Runs `health-check.sh` against the live HTTPS site |
+| Roll back on failure | Runs `rollback.sh`, but only if a step failed and the backup succeeded |
+
+### 🛡️ Safety settings in the workflow
+
+- `permissions: contents: read` gives the pipeline only the access it needs
+- `concurrency: production` stops two deployments from running at the same time
+- Secrets are passed as environment variables, never written into the code
+
+---
+
 ## 🐚 Bash Scripts Explained
 
 Five small scripts do the repetitive work. Each has one job.
@@ -159,7 +218,7 @@ Terraform passes this script to EC2 as **user data**, so it runs automatically.
 - Installs **Certbot**
 - Requests a certificate for the domain and `www`
 - Redirects HTTP visitors to HTTPS
-- Runs a **dry run** to test automatic renewal
+- Runs a **dry run** to test automatic renewal, without Certbot's random delay
 
 ### 3️⃣ `backup.sh`: save the live site
 
@@ -429,6 +488,14 @@ Type `yes`. Keep your Terraform state files until this finishes. Then remove the
 | The expected SSH key was not found | Corrected the key pair name to `gha-key` |
 | HTML check failed on empty image `src` attributes | Removed them. The check had blocked the deployment |
 | Certificate renewal test appeared to hang | Disabled Certbot's random delay for the scripted dry run |
+| Personal email was hard-coded in `ssl.sh` | Changed the script to take the email as an argument |
+
+## 📚 What I Learned
+
+- Quality checks are worth it: the pipeline caught a real HTML bug before it reached users
+- Small single-purpose scripts are easier to test, reuse and explain than one big script
+- A deployment is not finished until it is verified, and a failed one should undo itself
+- DNS changes take time to spread, so they should be done early
 
 ## 🔐 Security and Limitations
 
