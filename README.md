@@ -2,115 +2,56 @@
 
 # 🏛️ The Orisun Museum
 
-### 🚀 Automated Website Deployment on AWS with Terraform, Bash and GitHub Actions
+### One `git push` to check, deploy, test and recover a live website on AWS
 
 ![CI/CD](https://github.com/ayomikunphilip/museum-cicd/actions/workflows/deploy.yml/badge.svg)
 
 ![AWS](https://img.shields.io/badge/AWS-EC2-FF9900?style=for-the-badge)
-![Terraform](https://img.shields.io/badge/Terraform-IaC-7B42BC?style=for-the-badge&logo=terraform&logoColor=white)
-![Bash](https://img.shields.io/badge/Bash-Scripting-4EAA25?style=for-the-badge&logo=gnubash&logoColor=white)
-![Nginx](https://img.shields.io/badge/Nginx-Web_Server-009639?style=for-the-badge&logo=nginx&logoColor=white)
-![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-CI%2FCD-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
-![HTTPS](https://img.shields.io/badge/HTTPS-Let's_Encrypt-003A70?style=for-the-badge&logo=letsencrypt&logoColor=white)
-
-🌐 **https://ayomikun.name.ng**
-
-*The live site may be offline after the cloud resources are removed to save cost. See the screenshots below.*
+![Terraform](https://img.shields.io/badge/Terraform-7B42BC?style=for-the-badge&logo=terraform&logoColor=white)
+![Bash](https://img.shields.io/badge/Bash-4EAA25?style=for-the-badge&logo=gnubash&logoColor=white)
+![Nginx](https://img.shields.io/badge/Nginx-009639?style=for-the-badge&logo=nginx&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
+![HTTPS](https://img.shields.io/badge/Certbot_%2B_Let's_Encrypt-003A70?style=for-the-badge&logo=letsencrypt&logoColor=white)
 
 ![The Orisun Museum live over HTTPS](screenshots/04-live-https.png)
+
+**[How it works](#-how-it-works) · [Proof](#-proof-it-works) · [Decisions](#-engineering-decisions) · [Try it yourself](#-try-it-yourself)**
 
 </div>
 
 ---
 
-## 📖 What Is This Project?
+## 👋 At a Glance
 
-This project takes a museum website from a folder on a laptop to a **secure, live website on the internet**.
+I built the delivery system behind a museum website: the cloud server, its configuration, HTTPS on a custom domain and an automated release pipeline.
 
-After the first setup, publishing a change takes one command: `git push`. The pipeline then checks the code, backs up the live site, deploys the new version and tests it. **If the test fails, the old version comes back automatically.**
+| What I delivered | How |
+|---|---|
+| ☁️ Infrastructure as code | Terraform: EC2, firewall, Elastic IP |
+| 🤖 Self-configuring server | Bash script run at first boot |
+| 🔒 Secure custom domain | DNS, Certbot, Let's Encrypt |
+| ✅ Quality gates | HTML, shell script and Terraform checks |
+| ⏪ Self-recovery | Backup, health check, automatic rollback |
 
-## ✨ Key Features
+🌐 **Domain:** https://ayomikun.name.ng *(may be offline to save cloud costs)*
 
-| | Feature | What it means |
-|---|---|---|
-| 🏗️ | Infrastructure as Code | Terraform creates the server, firewall and fixed IP |
-| 🤖 | Automated server setup | A Bash script installs and configures Nginx at first boot |
-| 🔒 | HTTPS | Free SSL certificate with automatic renewal |
-| 🌍 | Custom domain | A real domain name points to the server |
-| ✅ | Quality checks | Bad HTML, scripts or Terraform stop the deployment |
-| 💾 | Backup | The current site is saved before each release |
-| 🩺 | Health check | Important pages and files are tested after each release |
-| ⏪ | Automatic rollback | A failed release is undone |
-
-## 🎯 Skills Demonstrated
-
-- ☁️ **Cloud:** provisioning EC2, security groups and Elastic IPs on AWS
-- 🏗️ **Infrastructure as Code:** writing, validating and applying Terraform
-- 🐚 **Linux and Bash:** automating server setup, SSL, backup, testing and rollback
-- 🌐 **Networking:** DNS records, ports, SSH keys and HTTPS
-- ⚙️ **CI/CD:** a two-stage GitHub Actions pipeline with quality gates
-- 🛡️ **Reliability:** backups, health checks and automatic rollback
-- 🔐 **Security basics:** secrets management and keeping keys and state out of Git
-- 🧩 **Troubleshooting:** solving real issues during the build (see below)
+> 🏺 **About the name:** the site began as *The Aurelian Museum*. I renamed it *The Orisun Museum* (*orísun* is Yoruba for "source" or "origin") and released the change through the pipeline.
 
 ---
 
-## 🗺️ Architecture
+## 💡 How It Works
 
-```mermaid
-flowchart TB
-    dev["💻 Developer laptop<br/>VS Code and WSL"]
-    visitor["👤 Visitor"]
-    dns["🌍 Qservers DNS<br/>ayomikun.name.ng"]
-    le["🔒 Let's Encrypt"]
-
-    subgraph gh["🐙 GitHub"]
-        repo["📦 Repository"]
-        actions["⚙️ GitHub Actions"]
-    end
-
-    subgraph aws["☁️ AWS us-east-1"]
-        eip["📌 Elastic IP"]
-        subgraph ec2["🖥️ EC2 t3.micro, Ubuntu 24.04<br/>🛡️ Ports 22, 80, 443"]
-            nginx["🌐 Nginx"]
-            site["📁 /var/www/html"]
-            backup["💾 ~/backup"]
-        end
-    end
-
-    dev -->|"git push"| repo
-    repo --> actions
-    dev -->|"terraform apply"| aws
-    actions -->|"SSH and rsync"| eip
-    visitor -->|"1. Find the IP"| dns
-    visitor -->|"2. HTTPS"| eip
-    eip --> nginx
-    nginx --> site
-    site -.->|"backup"| backup
-    backup -.->|"rollback"| site
-    le -->|"certificate"| nginx
-
-    classDef blue fill:#dbeafe,stroke:#2563eb,color:#111827
-    classDef orange fill:#ffedd5,stroke:#ea580c,color:#111827
-    classDef green fill:#dcfce7,stroke:#16a34a,color:#111827
-    classDef purple fill:#f3e8ff,stroke:#9333ea,color:#111827
-    class dev,visitor blue
-    class eip,nginx,site,backup orange
-    class dns,le green
-    class repo,actions purple
-```
-
-## 🔁 CI/CD Pipeline
+**In plain English:** before a new version of the website goes live, it is inspected. A copy of the old version is saved, the new one is published and then tested. If the test fails, the old one goes back.
 
 ```mermaid
 flowchart TD
-    push["📤 git push to main"] --> check{"🔍 Checks pass?"}
-    check -->|"No"| stop["🛑 Stop. Live site unchanged"]
-    check -->|"Yes"| backup["💾 Back up live site"]
-    backup --> deploy["🚚 Copy new files"]
-    deploy --> health{"🩺 Healthy?"}
-    health -->|"Yes"| live["🎉 New version is live"]
-    health -->|"No"| rollback["⏪ Restore backup"]
+    push["📤 A change is pushed"] --> check{"🔍 Is the code OK?"}
+    check -->|"No"| stop["🛑 Stop. Nothing changes"]
+    check -->|"Yes"| backup["💾 Save the live site"]
+    backup --> deploy["🚚 Copy the new site"]
+    deploy --> health{"🩺 Do key pages load?"}
+    health -->|"Yes"| live["🎉 Release complete"]
+    health -->|"No"| rollback["⏪ Restore the old site"]
 
     classDef good fill:#dcfce7,stroke:#16a34a,color:#111827
     classDef bad fill:#fee2e2,stroke:#dc2626,color:#111827
@@ -120,288 +61,253 @@ flowchart TD
     class push,backup,deploy step
 ```
 
-A failure while copying files also triggers the rollback.
+### 🗺️ Architecture
 
----
+```mermaid
+flowchart LR
+    dev["💻 My laptop"]
+    gha["⚙️ GitHub Actions"]
+    visitor["👤 Visitor"]
+    dns["🌍 Qservers DNS"]
+    le["🔒 Let's Encrypt"]
 
-## 🧰 Tools and Why I Used Them
+    subgraph aws["☁️ AWS us-east-1"]
+        server["🖥️ EC2 with Nginx<br/>Elastic IP<br/>Ports 22, 80, 443"]
+    end
 
-| Tool | Job in this project |
-|---|---|
-| ☁️ **AWS EC2** | The virtual server that hosts the website |
-| 📌 **Elastic IP** | Keeps the server's public address fixed |
-| 🛡️ **Security Group** | Firewall for SSH (22), HTTP (80) and HTTPS (443) |
-| 🏗️ **Terraform** | Creates the AWS resources from code |
-| 🐚 **Bash** | Automates setup, SSL, backup, testing and rollback |
-| 🌐 **Nginx** | Sends the website to visitors |
-| 🔒 **Certbot** | Gets and installs the Let's Encrypt certificate |
-| ⚙️ **GitHub Actions** | Runs the pipeline on every push |
-| 🔄 **rsync** | Copies the website and removes deleted files |
+    dev -->|"Terraform creates"| server
+    dev -->|"git push"| gha
+    gha -->|"SSH and rsync"| server
+    visitor -.->|"finds the IP"| dns
+    visitor -->|"HTTPS"| server
+    le -->|"certificate via Certbot"| server
 
----
+    classDef core fill:#ffedd5,stroke:#ea580c,color:#111827
+    classDef ci fill:#f3e8ff,stroke:#9333ea,color:#111827
+    class server core
+    class gha ci
+```
 
-## 🏗️ What Terraform Creates
+### 🔨 The Build, in Order
 
-All infrastructure lives in the `terraform/` folder.
-
-| Terraform block | What it does |
-|---|---|
-| `data "aws_ami" "ubuntu"` | Finds the latest official Ubuntu 24.04 image from Canonical |
-| `aws_security_group.web` | Allows ports 22, 80 and 443 in, and all traffic out |
-| `aws_instance.web` | A `t3.micro` server using the `gha-key` key pair, with `setup.sh` as user data |
-| `aws_eip.web` | A fixed public IP attached to the server |
-| `output "public_ip"` | Prints the IP after `terraform apply`, ready for DNS |
-
-Settings such as the region, instance type and key name are in `variables.tf`, so they can change without editing the main code.
-
----
-
-## ⚙️ How the Pipeline Works
-
-The workflow is in `.github/workflows/deploy.yml`. It runs on every push to `main`, and can also be started by hand from the **Actions** tab.
-
-It has two jobs. `deploy` only starts if `check` passes.
-
-### 🔍 Job 1: `check`
-
-| Step | What it does |
-|---|---|
-| Check HTML | `htmlhint` scans every page for mistakes |
-| Check Bash scripts | `shellcheck` finds bugs and risky patterns in the scripts |
-| Check Terraform | `terraform fmt -check` and `terraform validate` confirm the code is tidy and valid |
-
-### 🚀 Job 2: `deploy`
-
-| Step | What it does |
-|---|---|
-| Set up SSH | Writes the private key from GitHub Secrets and trusts the server's host key |
-| Back up current site | Runs `backup.sh` on the server over SSH |
-| Deploy website | `rsync` copies the `website/` folder to `/var/www/html` |
-| Health check | Runs `health-check.sh` against the live HTTPS site |
-| Roll back on failure | Runs `rollback.sh`, but only if a step failed and the backup succeeded |
-
-### 🛡️ Safety settings in the workflow
-
-- `permissions: contents: read` gives the pipeline only the access it needs
-- `concurrency: production` stops two deployments from running at the same time
-- Secrets are passed as environment variables, never written into the code
-
----
-
-## 🐚 Bash Scripts Explained
-
-Five small scripts do the repetitive work. Each has one job.
-
-| Script | Runs where | Runs when |
+| Step | What happens | Code |
 |---|---|---|
-| `setup.sh` | EC2 server | Once, at first boot |
-| `ssl.sh` | EC2 server | Once per new server, started by you |
-| `backup.sh` | EC2 server | Before every deployment |
-| `health-check.sh` | GitHub runner | After every deployment |
-| `rollback.sh` | EC2 server | When a deployment fails |
-
-> 💡 `set -euo pipefail` makes a script stop when a command fails, a variable is missing or part of a pipe breaks. `setup.sh` also uses `-x`, which prints each command to help with troubleshooting.
-
-### 1️⃣ `setup.sh`: prepare the server
-
-Terraform passes this script to EC2 as **user data**, so it runs automatically.
-
-- Installs **Nginx** and **rsync**
-- Adds the domain name to the Nginx settings using `sed`
-- Gives the `ubuntu` user ownership of `/var/www/html`, so deployments don't need `sudo`
-- Tests the Nginx settings with `nginx -t`
-- Enables and restarts Nginx
-
-### 2️⃣ `ssl.sh`: turn on HTTPS
-
-- Takes your email as an argument, so it is not saved in the repository
-- Installs **Certbot**
-- Requests a certificate for the domain and `www`
-- Redirects HTTP visitors to HTTPS
-- Runs a **dry run** to test automatic renewal, without Certbot's random delay
-
-### 3️⃣ `backup.sh`: save the live site
-
-```bash
-rsync -a --delete /var/www/html/ "$HOME/backup/"
-```
-
-Makes `~/backup` an exact copy of the live site. `-a` keeps the file structure and details, and `--delete` removes old files from the copy.
-
-### 4️⃣ `health-check.sh`: test the release
-
-- Loops through the main pages, the CSS file and the JavaScript file
-- Requests each one over HTTPS with `curl`
-- `--fail` treats errors such as `404` as failures
-- `--max-time 15` stops a request that hangs
-- Any failure ends the script with an error, which starts the rollback
-
-It confirms that files load. It does not test how pages look or behave.
-
-### 5️⃣ `rollback.sh`: undo a bad release
-
-- Confirms that a backup with an `index.html` exists
-- Copies the backup back to `/var/www/html`
-
-The GitHub run stays **red** after a rollback, so the failure is not hidden.
+| 1️⃣ **Create** | Terraform builds the server, firewall and fixed IP | [terraform/](terraform) |
+| 2️⃣ **Configure** | At first boot, the server installs Nginx and prepares the web folder | [setup.sh](scripts/setup.sh) |
+| 3️⃣ **Connect** | The domain is pointed to the server's IP | DNS settings |
+| 4️⃣ **Secure** | Certbot installs the certificate and redirects HTTP to HTTPS | [ssl.sh](scripts/ssl.sh) |
+| 5️⃣ **Automate** | GitHub Actions handles releases | [deploy.yml](.github/workflows/deploy.yml) |
+| 6️⃣ **Protect** | Each release is backed up, tested and reversed if the test fails | [backup](scripts/backup.sh) · [check](scripts/health-check.sh) · [rollback](scripts/rollback.sh) |
 
 ---
 
-## 📂 Project Structure
+## 📸 Proof It Works
 
-```
-museum-cicd/
-├── .github/workflows/deploy.yml   # ⚙️ Pipeline
-├── terraform/
-│   ├── main.tf                    # 🏗️ AWS resources
-│   ├── variables.tf               # 🔧 Settings
-│   └── outputs.tf                 # 📤 Public IP
-├── scripts/                       # 🐚 Five Bash scripts
-├── website/                       # 🏛️ HTML, CSS, JavaScript, images
-├── screenshots/                   # 📸 Evidence
-└── README.md
-```
+### ✅ A successful release
+![Successful pipeline](screenshots/05-pipeline-success.png)
+
+### 🛑 Bad code stopped before release
+![HTML check failure](screenshots/check-failed.png)
+
+### ⏪ A failed release reversed
+A page was renamed on purpose. The health check failed and the old site was restored.
+
+![Rollback](screenshots/07-rollback.png)
+
+### 🔄 A change delivered by push
+![Live update](screenshots/06-live-update.png)
+
+<details>
+<summary><b>🏗️ Infrastructure screenshots</b></summary>
+
+![Project structure](screenshots/01-project-structure.png)
+![Terraform apply](screenshots/02-terraform-apply.png)
+![EC2 running](screenshots/03-ec2-running.png)
+
+</details>
 
 ---
 
-## 🧑‍🎓 Reproduce It Step by Step
+## 🧠 Engineering Decisions
+
+| Decision | Why |
+|---|---|
+| Terraform, not console clicks | The setup can be recreated and removed reliably |
+| Setup script as user data | Web server installation needs no manual work |
+| Elastic IP | The address survives a stop and start |
+| Checks before deploy | Catches errors before visitors see them |
+| `rsync --delete` | The live folder matches the repository's website folder |
+| Rollback keeps the run red | Recovery should not hide a failure |
+| Email passed to `ssl.sh` | Keeps personal data out of the code |
+
+## 🧩 Problems Solved
+
+- **HTML check failed:** two images had an empty `src`. The release was blocked until they were fixed.
+- **Renewal test seemed frozen:** Certbot adds a random delay in scripted runs, so it was disabled for the test.
+
+## ⚠️ Limitations and Next Steps
+
+| Today | Next |
+|---|---|
+| SSH open to the internet | AWS Systems Manager with GitHub OIDC |
+| Server identity trusted at run time | Pin a verified host key |
+| Local Terraform state | Remote state with locking |
+| One server | Load balancer and multiple instances |
+| One backup on the same server | Versioned releases stored elsewhere |
+
+---
+
+## 🚀 Try It Yourself
 
 > [!WARNING]
-> AWS may charge you for the server, disk and public IP. Complete **Step 10** when you finish. A domain name may also cost money.
+> AWS resources and domains can cost money. Complete the cleanup step when you finish.
 
-### ✅ Before you start
+<details>
+<summary><b>👉 Open the step-by-step guide</b></summary>
 
-You need:
+### ✅ What You Need
 
-- An [AWS account](https://aws.amazon.com/) and an IAM user allowed to manage EC2
-- A [GitHub account](https://github.com/)
-- A domain name you own
+- Access to an AWS account, with permission to manage EC2 instances, security groups, Elastic IPs and key pairs
+- A default VPC in `us-east-1`
+- A GitHub account
+- A domain name you can manage
 - A Linux terminal (Windows users can use WSL Ubuntu)
 - [Terraform](https://developer.hashicorp.com/terraform/install) 1.16 or later
-- [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), Git and rsync
+- [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), Git, SSH, rsync and nslookup
 
-Check your tools:
+On Ubuntu, this installs the smaller tools:
+
+```bash
+sudo apt update
+sudo apt install -y git openssh-client rsync dnsutils
+```
+
+Check the main tools:
 
 ```bash
 terraform -version
 aws --version
 git --version
-rsync --version
 ```
 
-Each command should print a version number.
+### 1. Connect Your Terminal to AWS
 
-### Step 1: Connect your terminal to AWS
+Use whichever sign-in method your account provides, as long as Terraform supports it. For example:
 
-Create an access key for your IAM user (**IAM > Users > your user > Security credentials > Create access key**), then run:
+| If you have | Run |
+|---|---|
+| IAM Identity Center (SSO) | `aws configure sso`, then `export AWS_PROFILE=your-profile` |
+| An access key | `aws configure` |
+| An existing profile | `export AWS_PROFILE=your-profile` |
 
-```bash
-aws configure
-```
-
-Enter the key, the secret, region `us-east-1` and output `json`. Confirm:
+Confirm that it works:
 
 ```bash
 aws sts get-caller-identity
 ```
 
-You should see your account and user. Never share your access keys.
+You should see the account you intend to use. Never commit or share credentials.
 
-### Step 2: Create an SSH key pair
+### 2. Create an SSH Key Pair
 
-1. In the AWS Console, select **N. Virginia (us-east-1)**.
+1. In the AWS Console, select **N. Virginia (us-east-1)** in the same account.
 2. Go to **EC2 > Key Pairs > Create key pair**.
 3. Name it `gha-key`, choose **RSA** and **.pem**, then create it.
-4. Move the downloaded file into your Linux home folder. WSL users, replace `YOUR_NAME`:
+4. Move the downloaded file into place.
+
+On WSL, replace `YOUR_WINDOWS_NAME`:
 
 ```bash
 mkdir -p ~/.ssh
-cp /mnt/c/Users/YOUR_NAME/Downloads/gha-key.pem ~/.ssh/
+cp /mnt/c/Users/YOUR_WINDOWS_NAME/Downloads/gha-key.pem ~/.ssh/
 chmod 400 ~/.ssh/gha-key.pem
 ```
 
-### Step 3: Get the code
+On Linux or macOS, copy it from `~/Downloads/` instead.
 
-1. Click **Fork** at the top of this repository.
-2. In your fork, open the **Actions** tab and enable workflows if asked.
-3. Clone your fork, replacing `YOUR_USERNAME`:
+### 3. Get the Code
+
+1. Click **Fork** on this repository.
+2. In your fork, open **Actions** and enable workflows.
+3. Clone it:
 
 ```bash
 git clone https://github.com/YOUR_USERNAME/museum-cicd.git
 cd museum-cicd
 ```
 
-### Step 4: Use your own domain
+Run the remaining commands from this folder, in the same terminal.
 
-Replace `yourdomain.com` with your domain:
+### 4. Set Your Domain
 
-```bash
-sed -i 's/ayomikun\.name\.ng/yourdomain.com/g' scripts/*.sh
-grep -n "yourdomain.com" scripts/*.sh
-```
-
-You should see your domain in `setup.sh`, `ssl.sh` and `health-check.sh`.
-
-### Step 5: Create the server
+Change `yourdomain.com` in the first line only:
 
 ```bash
-cd terraform
-terraform init
-terraform plan -out=museum.tfplan
+export DOMAIN="yourdomain.com"
+sed -i.bak "s/ayomikun\.name\.ng/$DOMAIN/g" scripts/*.sh
+rm scripts/*.bak
+grep -n "$DOMAIN" scripts/*.sh
 ```
 
-The plan should show **3 to add**. Then:
+Your domain should appear in `setup.sh`, `ssl.sh` and `health-check.sh`.
+
+### 5. Create the Server
 
 ```bash
-terraform apply museum.tfplan
-cd ..
+terraform -chdir=terraform init
+terraform -chdir=terraform plan -out=museum.tfplan
 ```
 
-Copy the `public_ip` from the output.
+Review the plan. A first run should show **3 to add**. Then:
 
-### Step 6: Point your domain to the server
+```bash
+terraform -chdir=terraform apply museum.tfplan
+export IP=$(terraform -chdir=terraform output -raw public_ip)
+echo $IP
+```
 
-In your domain provider's DNS settings:
+### 6. Point Your Domain to the Server
+
+In your DNS provider's settings:
 
 | Type | Name | Value |
 |---|---|---|
-| A | `@` | your `public_ip` |
+| A | `@` | the IP from step 5 |
 | CNAME | `www` | your domain |
 
-Edit existing records instead of adding duplicates. Wait until both commands show your IP:
+Replace any older records for these names. Then check:
 
 ```bash
-nslookup yourdomain.com 8.8.8.8
-nslookup www.yourdomain.com 8.8.8.8
+nslookup $DOMAIN 8.8.8.8
+nslookup www.$DOMAIN 8.8.8.8
 ```
 
-### Step 7: Turn on HTTPS
+Continue only when both show your IP. This can take a few hours.
 
-Check that the server finished its setup:
+### 7. Turn On HTTPS
+
+Replace `YOUR_EMAIL`. Running the script accepts the Let's Encrypt terms.
 
 ```bash
-ssh -i ~/.ssh/gha-key.pem ubuntu@PUBLIC_IP "cloud-init status --wait && systemctl is-active nginx"
+ssh -i ~/.ssh/gha-key.pem ubuntu@$IP "cloud-init status --wait"
+ssh -i ~/.ssh/gha-key.pem ubuntu@$IP "sudo bash -s -- YOUR_EMAIL" < scripts/ssl.sh
 ```
 
-You should see `status: done` and `active`. Then run:
+Type `yes` if asked to trust the server. Expect `status: done`, then a successful certificate message.
 
-```bash
-ssh -i ~/.ssh/gha-key.pem ubuntu@PUBLIC_IP "sudo bash -s -- YOUR_EMAIL" < scripts/ssl.sh
-```
-
-By running it, you agree to the Let's Encrypt terms. You should see **Successfully received certificate**.
-
-### Step 8: Add GitHub Secrets
+### 8. Add GitHub Secrets
 
 In your fork, go to **Settings > Secrets and variables > Actions > New repository secret**:
 
 | Name | Value |
 |---|---|
-| `EC2_HOST` | your `public_ip` |
+| `EC2_HOST` | your server IP |
 | `EC2_USER` | `ubuntu` |
 | `EC2_SSH_KEY` | everything shown by `cat ~/.ssh/gha-key.pem` |
 
-### Step 9: Deploy
+Use a key made only for this project.
+
+### 9. Deploy
 
 ```bash
 git add scripts
@@ -409,9 +315,11 @@ git commit -m "Use my own domain"
 git push origin main
 ```
 
-Open the **Actions** tab. When `check` and `deploy` are green, visit `https://yourdomain.com`. 🎉
+If Git asks who you are, set `git config user.name` and `git config user.email`. If GitHub asks you to sign in, use your usual method, such as a personal access token or SSH key.
 
-**Try the rollback:**
+When `check` and `deploy` are green in **Actions**, open `https://` followed by your domain. 🎉
+
+### 10. Test the Rollback (Optional)
 
 ```bash
 git mv website/pages/visit.html website/pages/visit-test.html
@@ -419,113 +327,41 @@ git commit -m "Test rollback"
 git push origin main
 ```
 
-The run should fail at **Health check**, then restore the old site. Wait for it to finish, then undo the test:
+The run should fail at **Health check** and restore the old site. Wait for it to finish, then undo the test:
 
 ```bash
 git revert --no-edit HEAD
 git push origin main
 ```
 
-### Step 10: Clean up 🧹
+### 11. Clean Up
 
 ```bash
-cd terraform
-terraform destroy
+terraform -chdir=terraform destroy
 ```
 
-Type `yes`. Keep your Terraform state files until this finishes. Then remove the DNS records that point to the old IP. The key pair you made by hand stays in AWS until you delete it.
+Type `yes`. Keep your Terraform state files until this finishes. Then remove the DNS records for the old IP, and delete the key pair if you no longer need it.
 
----
-
-## 🆘 Troubleshooting
-
-<details>
-<summary><b>Click to see common problems and fixes</b></summary>
+### 🆘 Troubleshooting
 
 | Problem | What to check |
 |---|---|
-| `InvalidKeyPair.NotFound` | Key name, region and AWS account must match |
-| `Permission denied (publickey)` | Correct `.pem` file, user `ubuntu`, and `chmod 400` |
-| Certbot fails | DNS points to the server and ports 80 and 443 are open |
-| HTML check fails | Open the step log for the file and line number |
-| Health check fails | HTTPS works and every listed file exists |
-| Pipeline cannot connect | Secrets are correct and the server is running |
+| `InvalidKeyPair.NotFound` | The key name, region and account must match |
+| `Permission denied (publickey)` | Correct key file, user `ubuntu`, and `chmod 400` |
+| `$IP` or `$DOMAIN` is empty | Run its `export` line again |
+| Certbot fails | Both names point to the server |
+| Pipeline cannot connect | All three secrets are correct and the server is running |
+| Health check fails | Every file listed in `health-check.sh` exists |
 
 </details>
 
 ---
 
-## 📸 Project Evidence
-
-### 🗂️ Project structure
-![Project structure](screenshots/01-project-structure.png)
-
-### 🏗️ Terraform apply
-![Terraform apply](screenshots/02-terraform-apply.png)
-
-### 🖥️ EC2 instance running
-![EC2 instance](screenshots/03-ec2-running.png)
-
-### ✅ Successful pipeline
-![Pipeline success](screenshots/05-pipeline-success.png)
-
-### 🔄 Live update after a push
-![Live update](screenshots/06-live-update.png)
-
-### 🛑 Bad code blocked
-![Failed HTML check](screenshots/check-failed.png)
-
-### ⏪ Automatic rollback
-![Rollback](screenshots/07-rollback.png)
-
----
-
-## 🧩 Challenges I Solved
-
-| Challenge | Solution |
-|---|---|
-| Terraform setup was using the wrong AWS user | Switched profiles and confirmed with `get-caller-identity` |
-| The expected SSH key was not found | Corrected the key pair name to `gha-key` |
-| HTML check failed on empty image `src` attributes | Removed them. The check had blocked the deployment |
-| Certificate renewal test appeared to hang | Disabled Certbot's random delay for the scripted dry run |
-| Personal email was hard-coded in `ssl.sh` | Changed the script to take the email as an argument |
-
-## 📚 What I Learned
-
-- Quality checks are worth it: the pipeline caught a real HTML bug before it reached users
-- Small single-purpose scripts are easier to test, reuse and explain than one big script
-- A deployment is not finished until it is verified, and a failed one should undo itself
-- DNS changes take time to spread, so they should be done early
-
-## 🔐 Security and Limitations
-
-- ✅ Private keys and Terraform state are excluded from Git
-- ✅ Deployment values are stored in GitHub Secrets
-- ⚠️ Port 22 is open to the internet so GitHub runners can connect
-- ⚠️ The pipeline trusts the server's host key at run time
-- ⚠️ One server only, so there is no high availability
-- ⚠️ The backup is on the same server and holds one previous version
-- ⚠️ Terraform state is stored locally
-
-## 🔭 Future Improvements
-
-- [ ] Replace open SSH with AWS Systems Manager and GitHub OIDC
-- [ ] Store Terraform state remotely
-- [ ] Add monitoring and alerts
-- [ ] Keep several release versions
-- [ ] Add a load balancer and more than one server
-
----
-
 <div align="center">
 
-## 👨‍💻 Author
+### 👨‍💻 Ayomikun Philip Ajayi
 
-**Ayomikun Philip Ajayi**
-
-[![GitHub](https://img.shields.io/badge/GitHub-ayomikunphilip-181717?style=for-the-badge&logo=github)](https://github.com/ayomikunphilip)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge)](https://linkedin.com/in/ayomikunphilip)
-
-⭐ **If this helped you, please star the repository!**
+[![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github)](https://github.com/ayomikunphilip)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge)](https://linkedin.com/in/ayomikunphilip)
 
 </div>
